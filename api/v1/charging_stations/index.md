@@ -11,7 +11,7 @@ This API follows the https://jsonapi.org specification.
 
 ## Authorization Group
 
-`ReadStations`
+`ReadStations` or `ReadStationsWithAvailability`
 
 ## Request
 
@@ -44,6 +44,7 @@ The following query parameters are available.
 | page[size]                         | Positive Integer | optional     | 2                                                                         | Max no. of stations in the current response. Default: 400, Max value: 1000 (should mainly be used for exports)           |
 | page[number]                       | Positive Integer | optional     | 10                                                                        | Current page number. Default: 1                                                                                          |
 | export                             | Boolean          | optional     | false                                                                     | If set to true, no other filters are required. Should be used to export all kinds of stations. Default: false            |
+| availability                       | Boolean          | optional     | true                                                                      | If set to true, `charge_points.available_count` is returned. See [Availability](#availability). Default: false           |
 
 #### Pagination
 
@@ -83,6 +84,20 @@ following are supported and defined by the combination of filters:
   * export=true
 
 These searches can't be combined, they are mutually exclusive (XOR)! 
+
+#### Availability
+
+If `availability=true` is set, `charge_points.available_count` is returned for
+up to 100 stations of the response. If the response contains more than 100
+stations, the ones closest to the center of the bounding box or radius search
+are selected.
+
+The live status in this endpoint is only available for some sources. To get the
+live status of a single station from all sources, use
+[GET /v1/charging_stations/:id](./show.md) with `availability=true`.
+
+Requires the `ReadStationsWithAvailability` authorization group. Otherwise the
+parameter is ignored. It's also ignored for exports (`export=true`).
 ## Response Body
 
 A response contains 0 to max. 400 `charging_station` objects. The following
@@ -105,7 +120,7 @@ table lists the `attributes` of these objects:
 | charge_points.power             | Float             | 50.0                       | Max. power                                                                                                                                          |
 | charge_points.count             | Integer           | 2                          | Total number of charge points of this type at the station                                                                                           |
 | charge_points.evse_ids          | Array             | ["AT\*ION\*E1234"]         | All [EMI3 EVSE IDs](https://emi3group.com/wp-content/uploads/sites/5/2018/12/eMI3-standard-v1.0-Part-2.pdf) connected to this type of charge point. |
-| charge_points.available_count   | Integer or `null` | 2                          | Number of charge points of this type at the station, which are ready to use and not occupied. (`null` = unknown)                                    |
+| charge_points.available_count   | Integer or `null` | 2                          | Number of charge points of this type at the station, which are ready to use and not occupied. (`null` = unknown or `availability` not requested)    |
 | facilities                      | Array<String>     | ["hotel"]                  | Facilities that closely located to the charging station. [See Supported values](../../enums.md#facilities).                                         |
 | facility_details                | Array             | -                          | List of actual facilities located near the charging station. Only included if `export=true` is set.                                                 |
 | facility_details.facility_types | Array<String>     | ["restaurant"]             | Facilities that closely located to the charging station. [See Supported values](../../enums.md#facilities).                                         |
@@ -158,6 +173,14 @@ Api-Key: my-secret-key
 
 ```http
 GET http://example-base-url.com/v1/charging_stations?filter[id]=20006f18-3ed4-4715-92b5-08e37e6dd18c
+Content-Type: application/json
+Api-Key: my-secret-key
+```
+
+### With Availability
+
+```http
+GET http://example-base-url.com/v1/charging_stations?filter[latitude.gte]=9.0&filter[latitude.lte]=11.0&filter[longitude.gte]=19.0&filter[longitude.lte]=21.0&availability=true
 Content-Type: application/json
 Api-Key: my-secret-key
 ```

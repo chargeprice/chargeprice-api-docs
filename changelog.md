@@ -54,3 +54,5 @@ New APIs to upload and manage photos of charging stations
 # 2026-08-17 [Added] New facility types and facility details to [Charging Stations](./api/v1/charging_stations/show.md) and [Enums](./api/enums.md)
 
 # 2026-10-12 [Added] New fields to [User Feedback API](./api/v1/user_feedback/create.md)
+
+# 2026-11-30 [Added] New parameter "availability" to [Charging Stations Index](./api/v1/charging_stations/index.md)

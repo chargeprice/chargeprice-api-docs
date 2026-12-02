@@ -115,8 +115,8 @@ More values may be added in the future, so clients should handle values they don
 `ReadStationsWithAvailability`. It describes how the charge points of this type are typically used during the week.
 
 * It's `null` if there is no usage data for any of the EVSE IDs of the charge points.
-* Otherwise it's an object that always contains all seven weekdays as keys, in this order: `monday`, `tuesday`,
-  `wednesday`, `thursday`, `friday`, `saturday`, `sunday`.
+* Otherwise it's an object that always contains all seven weekdays as keys, in this order: `mon`, `tue`, `wed`,
+  `thu`, `fri`, `sat`, `sun`.
 * Every weekday is an object with the following attributes:
 
 | **Name**    | **Type**                 | **Example**           | **Description**                                                                                                                                                                                                                       |
@@ -205,17 +205,17 @@ Body:
             }
           ],
           "usage": {
-            "monday": {
+            "mon": {
               "utilization": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.05, 0.12, 0.25, 0.31, 0.4, 0.45, 0.52, 0.48, 0.41, 0.38, 0.44, 0.5, 0.46, 0.33, 0.21, 0.12, 0.05, 0.01]
             },
-            "tuesday": {
+            "tue": {
               "utilization": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.04, 0.1, 0.22, 0.3, 0.38, 0.43, 0.5, 0.47, 0.4, 0.36, 0.42, 0.49, 0.45, 0.31, 0.2, 0.1, 0.04, 0.01]
             },
-            "wednesday": { "utilization": ["..."] },
-            "thursday": { "utilization": ["..."] },
-            "friday": { "utilization": ["..."] },
-            "saturday": { "utilization": ["..."] },
-            "sunday": {
+            "wed": { "utilization": ["..."] },
+            "thu": { "utilization": ["..."] },
+            "fri": { "utilization": ["..."] },
+            "sat": { "utilization": ["..."] },
+            "sun": {
               "utilization": [null, null, null, null, null, null, 0.02, 0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.42, 0.38, 0.35, 0.3, 0.28, 0.22, 0.15, 0.1, 0.05, 0.02, 0.0]
             }
           }

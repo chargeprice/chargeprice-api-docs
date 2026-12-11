@@ -13,6 +13,10 @@ This API follows the https://jsonapi.org specification.
 
 `WriteUserFeedback`
 
+## Rate Limit
+
+Max. 10 requests per minute per IP address.
+
 ## Request
 
 The following types of feedback can be sent:
@@ -87,6 +91,26 @@ string.
   * `power` (number, optional): Power in kW the price applies to
   * `poi_link` (200, optional, deprecated): Same as for `missing_price`.
 
+### Attachments
+
+Every type of feedback can have up to 3 files (JPEG, PNG or PDF) attached, e.g.
+a photo of the price display or an invoice. Upload each file first with
+[POST /v1/user_feedback_attachments](../user_feedback_attachments/create.md)
+and reference the returned IDs in the `attachments` relationship:
+
+```json
+"relationships": {
+  "attachments": {
+    "data": [
+      { "type": "user_feedback_attachment", "id": "8a1c3b6e-2f4d-4e7a-9b1c-5d6e7f8a9b0c" }
+    ]
+  }
+}
+```
+
+An attachment can only be used once and only with the same API key it was
+uploaded with. Otherwise a `400 Bad Request` is returned.
+
 ### Price Segment
 
 Describes one part of a price, similar to `restricted_segments` of the
@@ -128,6 +152,37 @@ Api-Key: my-secret-key
 
 ```
 
+### Request with Attachments
+
+```http
+POST http://example-base-url.com/v1/user_feedback
+Content-Type: application/json
+Api-Key: my-secret-key
+
+{
+  "data": {
+    "type": "wrong_price",
+    "attributes": {
+      "email": "test@test.at",
+      "context": "FR, Tesla Model 3, 20-80%",
+      "notes": "See the attached invoice",
+      "language": "en",
+      "tariff": "Shell Recharge",
+      "cpo": "IONITY",
+      "displayed_price": "0.59 €/kWh",
+      "actual_price": "0.69 €/kWh"
+    },
+    "relationships": {
+      "attachments": {
+        "data": [
+          { "type": "user_feedback_attachment", "id": "8a1c3b6e-2f4d-4e7a-9b1c-5d6e7f8a9b0c" }
+        ]
+      }
+    }
+  }
+}
+```
+
 ### Response
 
 ##### 204 No Content
@@ -136,7 +191,7 @@ Empty response.
 
 ##### 400 Bad Request
 
-Client provided invalid request body.
+Client provided invalid request body, e.g. an unknown or already used attachment.
 
 ```json
 {
@@ -163,6 +218,22 @@ Client provided invalid request body.
       "status": "403",
       "code": "FORBIDDEN",
       "title": "api_key missing"
+    }
+  ]
+}
+```
+
+##### 429 Too Many Requests
+
+More than 10 requests per minute from the same IP address.
+
+```json
+{
+  "errors": [
+    {
+      "status": "429",
+      "code": "TOO_MANY_REQUESTS",
+      "title": "Too many feedback requests from your IP address. Please try again in a minute."
     }
   ]
 }

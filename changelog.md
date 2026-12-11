@@ -56,3 +56,9 @@ New APIs to upload and manage photos of charging stations
 # 2026-10-12 [Added] New fields to [User Feedback API](./api/v1/user_feedback/create.md)
 
 # 2026-11-30 [Added] New parameter "availability" to [Charging Stations Index](./api/v1/charging_stations/index.md)
+
+# 2026-12-11 [Added] Attachments for [User Feedback](./api/v1/user_feedback/create.md#attachments)
+
+Images (JPEG, PNG) and PDFs can now be attached to user feedback. Upload them via the new [User Feedback Attachments API](./api/v1/user_feedback_attachments/create.md) and reference them in the `attachments` relationship (max. 3 per feedback).
+
+Both User Feedback APIs are now rate limited to 10 requests per minute per IP address.

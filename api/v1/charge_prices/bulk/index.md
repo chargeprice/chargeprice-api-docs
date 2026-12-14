@@ -18,14 +18,16 @@ This API follows the https://jsonapi.org specification.
 
 The following fields are to be sent in the request body, in the `attributes` section of a `bulk_price_preview_request` object:
 
-| **Name**                | **Type**     | **Presence**                  | **Example**  | **Description**                                                                                              |
-|-------------------------|--------------|-------------------------------|--------------|--------------------------------------------------------------------------------------------------------------|
-| battery_range           | Array[Float] | required                      | [20.0,80.0]  | Array with 2 values, that defines the battery start and end values for the charge in percentage.             |
-| currency                | String       | optional (default: "EUR")     | "EUR"        | Currency in which the prices should be returned. Possible values are listed at the [eurofxref]               |
-| start_time              | Integer      | optional (default: 12:00)     | 720 (=12:00) | Time of day in minutes when the charging session gets started. Min value: 0 (00:00), max value: 1439 (23:59) |
-| allow_unbalanced_load   | Boolean      | optional (default: false)     | false        | If true, it allows higher powers for uniphase charging vehicles. If false, power is restricted to 4.5 kW.    |
-| include_direct_payment  | Boolean      | optional (default: false)     | false        | If true, all direct payment tariffs are also considered for the prices.                                      |
-| charge_points_power_lte | Float        | optional (default: unlimited) | 22           | Return prices for connectors with a power less than or equal to this value.                                  |
+| **Name**                | **Type**     | **Presence**                         | **Example**    | **Description**                                                                                              |
+|-------------------------|--------------|--------------------------------------|----------------|--------------------------------------------------------------------------------------------------------------|
+| battery_range           | Array[Float] | required                             | [20.0,80.0]    | Array with 2 values, that defines the battery start and end values for the charge in percentage.             |
+| currency                | String       | optional (default: "EUR")            | "EUR"          | Currency in which the prices should be returned. Possible values are listed at the [eurofxref]               |
+| start_time              | Integer      | optional (default: 12:00)            | 720 (=12:00)   | Time of day in minutes when the charging session gets started. Min value: 0 (00:00), max value: 1439 (23:59) |
+| allow_unbalanced_load   | Boolean      | optional (default: false)            | false          | If true, it allows higher powers for uniphase charging vehicles. If false, power is restricted to 4.5 kW.    |
+| include_direct_payment  | Boolean      | optional (default: false)            | false          | If true, all direct payment tariffs are also considered for the prices.                                      |
+| charge_points_power_lte | Float        | optional (default: unlimited)        | 22             | Return prices for connectors with a power less than or equal to this value.                                  |
+| charging_mode           | String       | optional (default: "battery_target") | "parking_time" | "battery_target" or "parking_time". See [Charging Mode](../index.md#charging-mode).                          |
+| duration                | Integer      | required for "parking_time"          | 120            | Only for charging_mode `parking_time`: total parking time (charging + idle time) in minutes.                 |
 
 The following table lists the `relationships` section of a `charge_price_bulk_request` object:
 
@@ -42,12 +44,13 @@ The following table lists the `relationships` section of a `charge_price_bulk_re
 A response contains one `bulk_price_preview_response` object per station, provided in the request, if a price was found for this station.
 The following table lists the `attributes` of these objects:
 
-| **Name** | **Type** | **Example** | **Description**                                                               |
-|----------|----------|-------------|-------------------------------------------------------------------------------|
-| energy   | Float    | 25.0        | Energy to be charged (kWh) based on the request (vehicle + battery range)     |
-| duration | Float    | 25.0        | Duration based on the request (vehicle + battery range)                       |
-| price    | Float    | 30.0        | Price of a charging session with the cheapest tariff provided in the request. |
-| currency | String   | "EUR"       | Currency in which the prices is returned.                                     |
+| **Name**      | **Type** | **Example** | **Description**                                                                                                    |
+|---------------|----------|-------------|--------------------------------------------------------------------------------------------------------------------|
+| energy        | Float    | 25.0        | Energy to be charged (kWh) based on the request (vehicle + battery range)                                          |
+| duration      | Float    | 25.0        | Charging duration (minutes) based on the request (vehicle + battery range). It does not include idle time.         |
+| idle_duration | Float    | 35.0        | Only set if charging_mode is `parking_time`: idle time (minutes) after charging until the end of the parking time. |
+| price         | Float    | 30.0        | Price of a charging session with the cheapest tariff provided in the request.                                      |
+| currency      | String   | "EUR"       | Currency in which the prices is returned.                                                                          |
 
 
 | **Name**         | **Type**     | **Example**                                     | **Description**                             |

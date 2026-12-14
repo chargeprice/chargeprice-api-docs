@@ -144,7 +144,7 @@ The following table lists the `meta` data:
 | charge_points.duration                   | Float         | 30.0        | Charging duration (minutes) based on the input data (duration or vehicle + battery range). It does not include idle time.                                                    |
 | charge_points.energy                     | Float         | 11.0        | Energy to be charged (kWh) based on the input data (duration or vehicle + battery range)                                                                                     |
 | charge_points.idle_duration              | Float         | 11.0        | Only set if charging_mode is `parking_time`: Defines the idle duration (minutes) based on the input data (duration or vehicle + battery range)                               |
-| charge_points.parking_time_battery_limit | Float         | 11.0        | Only set if charging_mode is `parking_time`: Defines the max. battery target (%) the user can define based on the parking duration.                                          |
+| charge_points.parking_time_battery_limit | Integer       | 85          | Only set if charging_mode is `parking_time`: Defines the max. battery target (whole %) the user can define based on the parking duration.                                    |
 
 ### Definitions
 

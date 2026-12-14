@@ -33,7 +33,8 @@ The following fields are to be sent in the request body, in the `attributes` sec
 | options                                   | Object        | required                          |                                        | Charge related request data                                                                                                                                                                                                                                                                                                     |
 | options.max_monthly_fees                  | Float         | optional                          | 0                                      | Only returns tariffs, where `total_monthly_fee` + `monthly_min_sales` <= the given value.                                                                                                                                                                                                                                       |
 | options.energy                            | Float         | See **Duration and Energy Input** | 30                                     | Total energy to be charged in kWh                                                                                                                                                                                                                                                                                               |
-| options.duration                          | Float         | See **Duration and Energy Input** | 45                                     | Duration of the charge in minutes                                                                                                                                                                                                                                                                                               |
+| options.charging_mode                     | String        | Optional                          | "battery_target"                       | "battery_target" or "parking_time". See below for explanation.                                                                                                                                                                                                                                                                                           |
+| options.duration                          | Float         | See **Duration and Energy Input** | 45                                     | Duration of the charge in minutes. With charging_mode `parking_time`: total parking time (charging + idle time)                                                                                                                                                                                                                                   |
 | options.battery_range                     | Array[Float]  | See **Duration and Energy Input** | [20.0,80.0]                            | Array with 2 values, that defines the battery start and end values for the charge in percentage.                                                                                                                                                                                                                                |
 | options.car_ac_phases                     | Integer       | optional (default: 3)             | 3                                      | Number of AC phases the car can use to charge. Possible values: 1,3                                                                                                                                                                                                                                                             |
 | options.currency                          | String        | optional (default: "EUR")         | "EUR"                                  | Currency in which the prices should be returned. Possible values are listed at the [eurofxref]                                                                                                                                                                                                                                  |
@@ -69,6 +70,16 @@ One set of the following values needs to be given:
 * `energy` + `duration`: Energy and duration is the same - and equal to the input values - for all charge points.
 
 If both or no values are given, an error is raised.
+
+#### Charging Mode
+
+`charging_mode` only applies to the `vehicle` + `battery_range` input:
+
+* `battery_target` (default): The charge ends when the end value of `battery_range` is reached. Duration and energy are calculated from the vehicle and the charge point.
+* `parking_time`: In addition to `vehicle` + `battery_range`, `duration` is given as the total parking time (charging + idle time). Do not send `energy`.
+  * If the charge point charges the car to the end value of `battery_range` before `duration` is over, the rest of the time counts as idle time. `charge_points.idle_duration` returns it, which matters for tariffs with blocking or parking fees.
+  * `charge_points.duration` returns the charging time only (without idle time). The full parking time is `duration` + `idle_duration`.
+  * `charge_points.parking_time_battery_limit` returns the highest battery level (%) the car can reach during the parking time at that charge point (max. 100). Use it to cap the battery target that a user can select.
 
 
 ## Response Body
@@ -125,13 +136,15 @@ The following table lists the `links`. This section is optional and only availab
 
 The following table lists the `meta` data:
 
-| **Name**               | **Type**      | **Example** | **Description**                                                                           |
-|------------------------|---------------|-------------|-------------------------------------------------------------------------------------------|
-| charge_points          | Array[Object] |             |                                                                                           |
-| charge_points.plug     | String        | "ac"        | Type of plug at charge point (as provided in the request)                                 |
-| charge_points.power    | Float         | 22          | In kW                                                                                     |
-| charge_points.duration | Float         | 30.0        | Charging duration (minutes) based on the input data (duration or vehicle + battery range) |
-| charge_points.energy   | Float         | 11.0        | Energy to be charged (kWh) based on the input data (duration or vehicle + battery range)  |
+| **Name**                                 | **Type**      | **Example** | **Description**                                                                                                                                                              |
+|------------------------------------------|---------------|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| charge_points                            | Array[Object] |             |                                                                                                                                                                              |
+| charge_points.plug                       | String        | "ac"        | Type of plug at charge point (as provided in the request)                                                                                                                    |
+| charge_points.power                      | Float         | 22          | In kW                                                                                                                                                                        |
+| charge_points.duration                   | Float         | 30.0        | Charging duration (minutes) based on the input data (duration or vehicle + battery range). It does not include idle time.                                                    |
+| charge_points.energy                     | Float         | 11.0        | Energy to be charged (kWh) based on the input data (duration or vehicle + battery range)                                                                                     |
+| charge_points.idle_duration              | Float         | 11.0        | Only set if charging_mode is `parking_time`: Defines the idle duration (minutes) based on the input data (duration or vehicle + battery range)                               |
+| charge_points.parking_time_battery_limit | Float         | 11.0        | Only set if charging_mode is `parking_time`: Defines the max. battery target (%) the user can define based on the parking duration.                                          |
 
 ### Definitions
 

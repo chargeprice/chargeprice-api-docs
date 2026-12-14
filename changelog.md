@@ -62,3 +62,7 @@ New APIs to upload and manage photos of charging stations
 Images (JPEG, PNG) and PDFs can now be attached to user feedback. Upload them via the new [User Feedback Attachments API](./api/v1/user_feedback_attachments/create.md) and reference them in the `attachments` relationship (max. 3 per feedback).
 
 Both User Feedback APIs are now rate limited to 10 requests per minute per IP address.
+
+# 2026-12-14 [Added] Parking time based charging in [Charge Prices](./api/v1/charge_prices/index.md#charging-mode)
+
+New request parameter `options.charging_mode` (`battery_target` (default) or `parking_time`). With `parking_time`, `options.duration` is the total parking time and the response returns the new fields `charge_points.idle_duration` and `charge_points.parking_time_battery_limit`. `charge_points.duration` contains the charging time only, without idle time.
